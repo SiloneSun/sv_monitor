@@ -120,6 +120,25 @@ python3 -B tools/analyze.py '/path/to/export/monitor_*.log' --records > report.j
 
 分析器验证字段、合并乱序轮转文件、去重并输出峰值/有效样本/事件/缺口及原始解码记录。命令不访问板端；纯Python标准库，不需要安装依赖。警告是观测证据，不自动认定CPU、带宽或OOM根因。
 
+## 性能趋势绘图（电脑端）
+
+新增tools/plot_monitor.py，复用analyze.py解码MONITOR/1，不修改板端日志格式。在电脑安装matplotlib后运行：
+
+```sh
+python3 -m pip install matplotlib
+python3 -B tools/plot_monitor.py /path/to/monitor_routine.log
+python3 -B tools/plot_monitor.py /path/to/monitor_warning.log
+python3 -B tools/plot_monitor.py /path/to/exported_logs -o /path/to/charts
+```
+
+传入单个文件时只分析该文件；传目录时合并其中monitor_routine/monitor_warning及编号轮转日志，去重后每个monitor运行会话输出一张PNG。默认输出到输入所在目录的monitor_charts子目录，不覆盖源日志。routine、events和combined图文件后缀区分，避免单独绘制warning时覆盖routine图。
+
+routine展示系统/进程CPU、Linux内存、进程RSS、monitor自身开销及可选带宽/MMA；曲线表示窗口均值，阴影为最小到最大范围。warning展示HIGH/HOLD/RECOVER及目标丢失/恢复等事件，CONTEXT与TARGET_CONTEXT只画离散快照，不伪装连续采样；不包含上下文的告警仍在事件轨道和对应指标上标记。阈值从文件头读取，NA留空，较长数据缺口及已记录的目标生命周期边界断线。
+
+横轴为当前会话最早保留记录起算的分钟，不跨会话或跨进程实例连线。百分比统一整机口径，KiB/bytes转换为MiB。未启用的指标标注No valid data，warning只反映被记录的异常时刻，不能据此推断无记录期间正常。只有START/WAIT等事件时会输出无性能数据的图。所有面板使用英文标注以避免电脑缺少中文字体。
+
+Python测试：`python3 -B -m unittest discover -s tests -p 'test_plot_monitor.py' -v`。脚本不在板端运行、不增加监测进程开销，不依赖pandas；坏行会报告，存在坏行时退出码2，参数/IO/依赖错误为1，成功为0。
+
 ## 验收步骤
 
 1. 用户Docker编译，先修复当前版本的编译/链接反馈；原生Docker构建执行CTest四组测试，交叉构建则按架构安排测试。

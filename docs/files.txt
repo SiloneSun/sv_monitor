@@ -25,6 +25,7 @@ tests/core_test.cpp
 tests/logging_test.cpp
 tests/runtime_test.py
 tests/test_analyze.py
+tests/test_plot_monitor.py
 third_party/README.md
 third_party/spdlog/LICENSE
 third_party/spdlog/include/spdlog/async.h
@@ -132,3 +133,4 @@ third_party/spdlog/include/spdlog/stopwatch.h
 third_party/spdlog/include/spdlog/tweakme.h
 third_party/spdlog/include/spdlog/version.h
 tools/analyze.py
+tools/plot_monitor.py

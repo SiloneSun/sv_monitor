@@ -96,3 +96,7 @@ python3 -B tools/analyze.py '/path/to/export/monitor_*.log' --records > report.j
 只匹配monitor_前缀，避免混入sv_hal等其他日志。脚本保留格式头，按session/seq排序去重，输出系统指标有效样本数、峰值、最低值、均值、事件、坏行、序号缺口和缺少S记录的P/M记录数。--records同时输出全部解码记录供AI继续分析。
 
 跨窗口均值按有效样本数合并，受记录一位小数的舍入影响。未提供的轮转历史无法重建；脚本不根据资源相关性自动下根因结论。
+
+## 9. 图表查看
+
+电脑端使用`python3 -B tools/plot_monitor.py /path/to/log`。文件参数分别支持routine和warning；目录参数合并两类轮转文件。每个会话独立输出PNG，均值曲线/最小最大阴影属于routine汇总，叉形散点属于warning上下文，菱形属于阈值事件；warning事件另有独立时间轨道。缺失数据不填零，不从离散快照重建连续轨迹。具体用法见README“性能趋势绘图”。
